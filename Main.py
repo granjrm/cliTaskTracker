@@ -4,6 +4,7 @@ import os
 from datetime import datetime
 
 TASKS_FILE = "tasks.json"
+STATUSES = ['in-progress', 'done', 'todo',]
 
 def logger(func):
     def wrapper(*args, **kwargs):
@@ -18,7 +19,7 @@ class Task:
         self.id = given_id
         self.description = desc
 
-        self.status = None
+        self.status = STATUSES[3]
         self.created_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         self.updated_at = None
 
@@ -48,7 +49,7 @@ def load_tasks() -> dict:
 def add_task(args: str): # args - description
     tasks = load_tasks()
 
-    new_id = max(int(k) for k in tasks.keys()) + 1 if tasks else 1 + 1
+    new_id = max(int(k) for k in tasks.keys()) + 1 if tasks else 1
     new_task = Task(new_id, args).to_dict()
 
     if not tasks:
@@ -60,13 +61,16 @@ def add_task(args: str): # args - description
     print(f'Task added successfully (ID: {new_id})')
 
 def update_task(args: str):
-    pass
+    tasks = load_tasks()
+
+    if not args[0] in tasks:
+        return
 
 def delete_task(args: str):
     tasks = load_tasks()
 
     if args == 'all':
-        save_tasks(tasks.clear())
+        save_tasks({}) # clears the dictionary
 
     if not args in tasks:
         return
@@ -88,10 +92,12 @@ def main():
 
     parser.add_argument('-t', '--tasks', type=str, help='Tasks JSON file')
     parser.add_argument('-a', '--add', type=str, help='Add task')
-    parser.add_argument('-u', '--update', type=str, help='Update task')
+    parser.add_argument('-u', '--update', type=str, nargs=2, help='Update task')
     parser.add_argument('-d', '--delete', type=str, help='Delete task')
 
     args = parser.parse_args()
+
+    print("Not here")
 
     if args.add:
         add_task(args.add)
