@@ -12,10 +12,11 @@ def build_parser() -> argparse.ArgumentParser:
     add_parser.add_argument('-d', '--description', type=str, help='Task description')
 
     delete_parser = subparser.add_parser('delete', help='Deletes a task')
+    delete_parser = delete_parser.add_mutually_exclusive_group(required=True)
     delete_parser.add_argument('-i', '--id', type=int, help='Deletes a task by its id')
     delete_parser.add_argument('-n', '--name', type=str, help='Deletes a task by its name')
-    delete_parser.add_argument('-s', '--statuses', type=str, help='Deletes all tasks that has a certain status')
-    delete_parser.add_argument('-a', '--all', action='store_true', help='Deletes ALL tasks')
+    delete_parser.add_argument('-s', '--statuses', type=str, help='Deletes ALL tasks that has a certain status')
+    delete_parser.add_argument('--all', action='store_true', help='Deletes ALL tasks')
 
     list_parser = subparser.add_parser('list', help='Lists tasks')
     list_parser.add_argument('-d', '--done', action='store_true', help='Lists all tasks that are done')
@@ -39,7 +40,7 @@ def main():
 
     # Routing
     if args.command == 'add':
-        add_task(args.name, args.description)
+        print(add_task(args.name, args.description).message)
 
     if args.command == 'delete':
         filters = {
@@ -48,7 +49,7 @@ def main():
             'status': args.statuses,
             'all': args.all
         }
-        delete_task(filters)
+        print(delete_task(filters).message)
 
     if args.command == 'list':
         filters = {
@@ -60,7 +61,7 @@ def main():
         list_tasks(filters)
 
     if args.command == 'update':
-        update_task(args.identifier, args.attribute, args.value)
+        print(update_task(args.identifier, args.attribute, args.value))
 
     if args.command == 'info':
         info_task(args.identifier, args.attribute)

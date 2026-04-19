@@ -11,6 +11,8 @@ class Task:
         self._creation_date = get_formatted_date()
         self.last_updated = None
 
+        self.index = self._to_index_dict()
+
     def update(self, attribute, value):
         valid_attribute = ['name', 'description', 'status']
 
@@ -32,10 +34,15 @@ class Task:
             }
         }
 
-    def to_index_dict(self):
+    def _to_index_dict(self):
         return {
             self.name: self.id
         }
+
+class CommandMessage:
+    def __init__(self, msg=str, error=bool):
+        self.message = msg
+        self.error = error
 
 def get_formatted_date() -> str:
     return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
