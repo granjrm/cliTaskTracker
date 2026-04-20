@@ -1,130 +1,86 @@
-from src.models import Task, CommandMessage
-from src.storage import load_tasks, load_tasks_index, save_tasks, save_tasks_index
+from src.models import Task, STATUSES
+from src.storage import load_tasks, save_tasks
 
-def confirmation_prompt():
-    response = input('Are you sure? [y/N]: ').lower()
-    if response in ['y', 'ye', 'yes']:
-        return 'yes'
-    elif response in ['n', 'no']:
-        return 'no'
-    else:
-        return False
-
-def add_task(name, desc):
+'''
+Adds a task by its description
+'''
+def add_task(description: str):
     tasks = load_tasks()
-    tasks_index = load_tasks_index()
 
     task_id = max(map(int, tasks.keys()), default=0) + 1
-    new_task = Task(task_id, name or 'Task' + str(task_id), desc)
+    task = Task(task_id, desc=description)
 
-    if not tasks:
-        tasks = new_task.to_dict()
-    else:
-        tasks = tasks | new_task.to_dict()
+    tasks = tasks | task.to_dict()
+    save_tasks(tasks)
 
-    if not tasks_index:
-        tasks_index = new_task.index
-    else:
-        tasks_index = tasks_index | new_task.index
+    return task_id
+
+'''
+Deletes a task by a id
+'''
+def delete_task(task_id: int):
+    tasks = load_tasks()
+
+    if not str(task_id) in tasks:
+        raise NameError
+
+    del tasks[str(task_id)]
 
     save_tasks(tasks)
-    save_tasks_index(tasks_index)
+    return tasks
 
-    return CommandMessage(msg=f'Created new task (ID: {task_id})')
-
-# filters Definition:
-# Dict {'name': str, 'id': int, 'status': str, 'all': boolean}
-def delete_task(filters) -> CommandMessage:
+'''
+Removes ALL tasks with the a certain status
+'''
+def delete_task_status(status: str):
     tasks = load_tasks()
-    tasks_index = load_tasks_index()
 
-    if not tasks:
-        return CommandMessage(msg='No tasks to delete')
+    if not status in STATUSES:
+        raise ValueError
 
-    if filters['name']:
-        task_index = tasks_index.get(filters['name'])
-        task = tasks.get(str(task_index))
+    tasks_to_delete_by_key = []
+    for key, task in tasks.items():
+        if task['status'] == status:
+            tasks_to_delete_by_key.append(key)
 
-        if task_index and task:
-            tasks_index.pop(task['name'])
-            tasks.pop(str(task_index))
-        else:
-            return CommandMessage(msg='Could not find task from name', error=True)
-
-    elif filters['id']:
-        task = tasks.get(str(filters['id']))
-
-        if task:
-            task_index = tasks_index.get(task['name'])
-
-            tasks_index.pop(task['name'])
-            tasks.pop(str(task_index))
-        else:
-            return CommandMessage(msg=f'Invalid task id (Requested ID: {filters['id']})', error=True)
-
-    elif filters['status']:
-        tasks_to_delete = []
-        for i, task in tasks.items():
-            if task['status'] == filters['status']:
-                tasks_to_delete.append(i)
-
-        for task_id in tasks_to_delete:
-            task = tasks.get(str(task_id))
-            task_index = tasks_index.get(task['name'])
-
-            if tasks and tasks_index:
-                tasks_index.pop(task['name'])
-                tasks.pop(str(task_index))
-            else:
-                return CommandMessage(msg='Issue with task indexing and tasks')
-
-    elif filters['all']:
-        response = confirmation_prompt()
-
-        if response == 'yes':
-            tasks_to_delete = []
-            for i, task in tasks.items():
-                tasks_to_delete.append(i)
-
-            for task_id in tasks_to_delete:
-                task = tasks.get(str(task_id))
-                task_index = tasks_index.get(task['name'])
-
-                if tasks and tasks_index:
-                    tasks_index.pop(task['name'])
-                    tasks.pop(str(task_index))
-                else:
-                    return CommandMessage(msg='Issue with task indexing and tasks')
-        elif response == 'no':
-            return CommandMessage(msg='Canceled action')
-        else:
-            return CommandMessage(msg='Invalid input', error=True)
+    for key in tasks_to_delete_by_key:
+        del tasks[key]
 
     save_tasks(tasks)
-    save_tasks_index(tasks_index)
+    return tasks
 
-    return CommandMessage(msg='Deleted task')
-
-# filters Definition:
-# Dict {'all': boolean, 'done': boolean, 'todoo': boolean, 'in-progress': boolean}
-# ( 'todoo' isn't actually 'todoo' it is 'todoo' without the extra o at the end )
-def list_tasks(filters):
-    no_filters = not any(filters.values())
-    if filters['all'] or no_filters:
-        print('all')
-
-    if filters['done']:
-        print('done')
-
-    if filters['todo']:
-        print('todo')
-
-    if filters['in-progress']:
-        print('in-progress')
-
-def update_task(identifier, attribute, value):
+'''
+Updates a task by its id to a new description
+'''
+def update_description(task_id: int, desc: str):
     tasks = load_tasks()
-    tasks_index = load_tasks_index()
 
-def info_task(identifier, attribute):
-    pass
+    if not str(task_id) in tasks:
+        raise NameError
+
+    task = tasks[str(task_id)]
+    task['description'] = desc
+
+    save_tasks(tasks)
+    return desc
+
+def update_status(task_id: int, status: str):
+    tasks = load_tasks()
+
+    if not str(task_id) in tasks:
+        raise NameError
+
+    if not status in STATUSES:
+        raise ValueError
+
+    task = tasks[str(task_id)]
+    task['status'] = status
+
+    save_tasks(tasks)
+    return status
+
+def list_tasks(identifier):
+    if not identifier in STATUSES and not 'all':
+        raise ValueError
+
+    print(type(identifier))

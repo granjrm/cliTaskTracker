@@ -1,0 +1,18 @@
+[project]
+name = "cliTaskTracker"
+version = "0.1.0"
+description = "A CLI to manage your tasks"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = []
+
+[project.scripts]
+task = 'src.main:main'
+
+[tool.setuptools.packages.find]
+where = ["."]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0.3",
+]

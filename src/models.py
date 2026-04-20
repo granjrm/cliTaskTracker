@@ -3,46 +3,24 @@ from datetime import datetime
 STATUSES = ['todo', 'in-progress', 'done']
 
 class Task:
-    def __init__(self, task_id, name, desc):
+    def __init__(self, task_id: int, desc: str, status: str=STATUSES[0]):
         self.id = task_id
-        self.name = name
+        self.status = status
         self.description = desc
-        self.status = STATUSES[0] # DEFAULT
-        self._creation_date = get_formatted_date()
+
         self.last_updated = None
-
-        self.index = self._to_index_dict()
-
-    def update(self, attribute, value):
-        valid_attribute = ['name', 'description', 'status']
-
-        if attribute not in valid_attribute:
-            print(f"Invalid attribute to change ({attribute})")
-            return
-
-        setattr(self, attribute, value)
-        self.last_updated = get_formatted_date()
+        self.creation_date = get_formatted_date_now()
 
     def to_dict(self):
         return {
-            self.id: {
-                'name': self.name,
-                'description': self.description,
+            str(self.id): {
+                'id': self.id,
                 'status': self.status,
-                'creation_date': self._creation_date,
+                'description': self.description,
                 'last_updated': self.last_updated,
+                'creation_date': self.creation_date
             }
         }
 
-    def _to_index_dict(self):
-        return {
-            self.name: self.id
-        }
-
-class CommandMessage:
-    def __init__(self, msg=str, error=bool):
-        self.message = msg
-        self.error = error
-
-def get_formatted_date() -> str:
+def get_formatted_date_now() -> str:
     return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
