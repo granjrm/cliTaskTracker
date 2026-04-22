@@ -44,14 +44,14 @@ def main():
             result = delete_task(args.id)
             print(f"Deleted task ID: {args.id}")
         except NameError:
-            print("name Error")
+            print("Could not find selected task")
 
     if args.command == 'delete-statuses':
        try:
            result = delete_task_status(str.lower(args.status))
            print(f"Cleared tasks with statuses {args.status}")
        except ValueError:
-           print('ValueError')
+           print('Invalid task status')
 
     if args.command == 'update-desc':
         result = update_description(args.id, args.description)
@@ -62,9 +62,9 @@ def main():
             result = update_status(args.id, args.status)
             print(format_task(result))
         except NameError:
-            print('name error')
+            print('Could not find task')
         except ValueError:
-            print('value error')
+            print('Invalid task status')
 
     if args.command == 'list':
         result = list_tasks(args.identifier)
