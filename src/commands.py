@@ -1,4 +1,4 @@
-from src.models import Task, STATUSES
+from src.models import Task, STATUSES, get_formatted_date_now, format_task
 from src.storage import load_tasks, save_tasks
 
 '''
@@ -20,6 +20,11 @@ Deletes a task by a id
 '''
 def delete_task(task_id: int):
     tasks = load_tasks()
+
+    if task_id == 0: # 0 is all
+        tasks.clear()
+        save_tasks(tasks)
+        return tasks
 
     if not str(task_id) in tasks:
         raise NameError
@@ -60,9 +65,10 @@ def update_description(task_id: int, desc: str):
 
     task = tasks[str(task_id)]
     task['description'] = desc
+    task['last_updated'] = get_formatted_date_now()
 
     save_tasks(tasks)
-    return desc
+    return task
 
 def update_status(task_id: int, status: str):
     tasks = load_tasks()
@@ -75,12 +81,25 @@ def update_status(task_id: int, status: str):
 
     task = tasks[str(task_id)]
     task['status'] = status
+    task['last_updated'] = get_formatted_date_now()
 
     save_tasks(tasks)
-    return status
+    return task
 
 def list_tasks(identifier):
-    if not identifier in STATUSES and not 'all':
+    if not identifier in STATUSES and identifier != 'all':
         raise ValueError
 
-    print(type(identifier))
+    tasks = load_tasks()
+    r_tasks = {}
+
+    if tasks == {}:
+        return 'No tasks'
+
+    for key, task in tasks.items():
+        if task['status'] == identifier:
+            r_tasks[key] = task
+        elif identifier == 'all':
+            r_tasks[key] = task
+
+    return [format_task(task) for task in r_tasks.values()]

@@ -1,3 +1,4 @@
+import textwrap
 from datetime import datetime
 
 STATUSES = ['todo', 'in-progress', 'done']
@@ -24,3 +25,17 @@ class Task:
 
 def get_formatted_date_now() -> str:
     return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+def format_task(task: dict):
+    max_status = max(len(s) for s in STATUSES)
+    header = f'[ID: {task['id']}] {task['status']}'
+    body1 = f'Created: {task['creation_date']}'
+    body2 = f'Last Updated: {task['last_updated'] or 'Never'}'
+    main_body = textwrap.fill(
+        task['description'],
+        width=60,
+        initial_indent="      ",
+        subsequent_indent="      "
+    )
+
+    return f"{header}\n{body1}\n{body2}\n{main_body}\n"
